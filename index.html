@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Code Access</title>
+<style>
+  /* --- Tus estilos originales --- */
+  body {
+    font-family: Arial, sans-serif;
+    color: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    background: black;
+  }
+  .animated-bg {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 20% 20%, #4a2a6e, #2a1a2e, #1a1a1a);
+    animation: rotateGradient 25s linear infinite;
+    filter: blur(100px);
+    z-index: 0;
+  }
+  @keyframes rotateGradient {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .stars {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle 3s infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+  .form-container {
+    position: relative;
+    z-index: 2;
+    background: rgba(30, 30, 30, 0.95);
+    padding: 25px 25px 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    width: 360px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+  }
+  .logo {
+    font-size: 48px;
+    font-weight: bold;
+    margin-bottom: 25px;
+  }
+  .logo .acc { color: #ffffff; }
+  .logo .gg { color: #ff5ea3; }
+  .remember-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 0 20px;
+    user-select: none;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .remember-container label.text-label {
+    position: relative;
+    top: 2px;
+    cursor: pointer;
+    user-select: none;
+    margin: 0;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 24px;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    cursor: pointer;
+  }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #222222;
+    transition: .4s;
+    border-radius: 24px;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ff7ab8;
+    transition: .4s;
+    border-radius: 50%;
+  }
+  input:checked + .slider {
+    background-color: #ff7ab8;
+  }
+  input:checked + .slider:before {
+    transform: translateX(22px);
+    background-color: #1e1e1e;
+  }
+  input:focus + .slider {
+    box-shadow: 0 0 8px #ff7ab8;
+  }
+  input:hover + .slider {
+    box-shadow: 0 0 5px #ff7ab8;
+  }
+  input:active + .slider:before {
+    width: 22px;
+  }
+  input[type="text"] {
+    width: 85%;
+    padding: 10px;
+    margin: 8px auto 0 auto;
+    display: block;
+    border-radius: 8px;
+    border: 1px solid #555;
+    background-color: #111;
+    color: #f0f0f0;
+    font-size: 15px;
+    transition: all 0.3s ease;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: #ff7ab8;
+    box-shadow: 0 0 8px #ff7ab8;
+  }
+  .loading-bar {
+    width: 85%;
+    height: 25px;
+    margin: 8px auto 0 auto;
+    background: #330029;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #ff7ab8;
+    position: relative;
+  }
+  .loading-fill {
+    height: 100%;
+    width: 0;
+    background-color: #ff7ab8;
+    border-radius: 8px 0 0 8px;
+    transition: width 0.1s linear;
+  }
+  .button-row {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+  }
+  button {
+    padding: 10px 25px;
+    background-color: #222;
+    color: white;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 100px;
+  }
+  button:hover:not(:disabled) {
+    background-color: #333;
+    border-color: #ff7ab8;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .social-icons {
+    position: fixed;
+    top: 15px;
+    right: 20px;
+    display: flex;
+    gap: 20px;
+    z-index: 10;
+  }
+  .social-icons a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    transition: filter 0.3s ease;
+  }
+  .social-icons a:hover {
+    filter: drop-shadow(0 0 6px #ff0055);
+  }
+</style>
+</head>
+<body>
+<div class="animated-bg"></div>
+<div class="stars" id="stars"></div>
+
+<div class="social-icons">
+    <a href="https://www.youtube.com/@StartsKillers" target="_blank" aria-label="YouTube" style="color: #FF0000;">
+        <!-- YouTube SVG -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a2.917 2.917 0 0 0-2.05-2.06C19.56 3.6 12 3.6 12 3.6s-7.561 0-9.448.526a2.916 2.916 0 0 0-2.05 2.06A30.256 30.256 0 0 0 0 12a30.256 30.256 0 0 0 .502 5.814 2.917 2.917 0 0 0 2.05 2.06c1.887.527 9.448.527 9.448.527s7.56 0 9.448-.527a2.917 2.917 0 0 0 2.05-2.06A30.256 30.256 0 0 0 24 12a30.256 30.256 0 0 0-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+    </a>
+    <a href="https://discord.gg/your-discord-link" target="_blank" aria-label="Discord" style="color: #7289da;">
+        <!-- Discord SVG -->
+        <svg width="24" height="24" viewBox="0 0 245 240" fill="currentColor"><path d="M104.4 102.8c-5.7 0-10.2 5-10.2 11.1 0 6.1 4.6 11.1 10.2 11.1 5.7 0 10.2-5 10.2-11.1 0-6.1-4.6-11.1-10.2-11.1zm36.2 0c-5.7 0-10.2 5-10.2 11.1 0 6.1 4.6 11.1 10.2 11.1 5.7 0 10.2-5 10.2-11.1 0-6.1-4.6-11.1-10.2-11.1z"/><path d="M189.5 20h-134c-14.3 0-26 11.6-26 25.9v137.2c0 14.3 11.6 25.9 26 25.9h114.3l-5.4-19.3 13 11.8 12.2 10.8 21.6 18.9V45.9c0-14.3-11.7-25.9-26-25.9zM164.8 161.2s-6.3-7.5-11.6-14.1c23-6.5 31.8-20.7 31.8-20.7-7.2 4.9-14 8.4-20.2 10.8-8.8 3.7-17.3 6.2-25.7 7.8-17.9 3.7-34.2 2.7-48.5-.1-10.6-2-19.6-5.1-27.1-9.1-1.2-.5-2.3-1-3.4-1.5-.1-.1-.2-.2-.3-.3-0.1-0.1-0.2-0.2-0.3-0.3-0.8-0.4-1.2-0.7-1.2-0.7s8.3 13.6 30.1 20.7c-5.3 6.6-11.7 14.1-11.7 14.1-38.6-1.2-53.2-26.4-53.2-26.4 0-56 24.9-101.5 24.9-101.5 24.9-18.5 48.5-18 48.5-18l1.8 2.1c-31.1 8.9-45.5 22.3-45.5 22.3s3.8-2.1 10.2-5c18.6-7.6 33.3-9.8 39.3-10.4 1-.1 1.8-.1 2.4-.1 8.8-.1 19 1.2 29.6 9.1 0 0 24.8 45.6 24.7 101.6 0 0-14.9 25.2-53.4 26.4z"/></svg>
+    </a>
+</div>
+
+<div class="form-container">
+  <div class="logo"><span class="acc">ACC</span><span class="gg">.gg</span></div>
+  <form id="accessForm">
+    <div class="remember-container">
+      <label class="text-label" for="remember">Remember me</label>
+      <label class="switch">
+        <input type="checkbox" id="remember" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <input type="text" id="code" placeholder="Enter access code" autocomplete="off" />
+    <div class="button-row">
+      <button type="submit" id="loginBtn">Login</button>
+      <button type="button" id="supportBtn">Support</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Crear estrellas
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 70; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.width = star.style.height = Math.random() * 2 + 1 + 'px';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.animationDelay = (Math.random() * 3) + 's';
+    starsContainer.appendChild(star);
+  }
+
+  const form = document.getElementById('accessForm');
+  const codeInput = document.getElementById('code');
+  const loginBtn = document.getElementById('loginBtn');
+  const supportBtn = document.getElementById('supportBtn');
+
+  const validCode = 'X7Q9-3MND-P4T2-ABZ6';
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const code = codeInput.value.trim();
+
+    if (code === validCode) {
+      // Redirigir al enlace deseado
+      window.open('https://tu-url-de-acceso.com', '_blank'); 
+    } else {
+      startCooldown();
+    }
+  });
+
+  supportBtn.addEventListener('click', () => {
+    window.open('https://support.example.com', '_blank');
+  });
+
+  function startCooldown() {
+    codeInput.disabled = true;
+    loginBtn.disabled = true;
+
+    const loadingBar = document.createElement('div');
+    loadingBar.className = 'loading-bar';
+
+    const loadingFill = document.createElement('div');
+    loadingFill.className = 'loading-fill';
+
+    loadingBar.appendChild(loadingFill);
+
+    codeInput.style.display = 'none';
+    codeInput.parentNode.insertBefore(loadingBar, codeInput.nextSibling);
+
+    let startTime = Date.now();
+    const cooldownTime = 7000;
+
+    function updateBar() {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / cooldownTime, 1);
+      loadingFill.style.width = (progress * 100) + '%';
+
+      if (progress < 1) {
+        requestAnimationFrame(updateBar);
+      } else {
+        loadingBar.remove();
+        codeInput.style.display = 'block';
+        codeInput.disabled = false;
+        loginBtn.disabled = false;
+        codeInput.value = '';
+        codeInput.focus();
+      }
+    }
+    updateBar();
+  }
+</script>
+</body>
+</html>
